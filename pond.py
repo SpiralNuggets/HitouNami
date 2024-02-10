@@ -1,5 +1,7 @@
 from enum import Enum
 import uuid
+import pickle
+import client
 
 
 class FishTypes(Enum):
@@ -12,9 +14,11 @@ class FishTypes(Enum):
 
 
 class Fish:
-    def __init__(self, type):
+    def __init__(self, type, pond):
         self.id = uuid.uuid4() # no checking required!
         self.type = type
+        self.genesis_pond = pond.get_id()
+
     
     def __str__(self):
         return f"{self.type.name} {self.id}"
@@ -35,6 +39,8 @@ class Pond:
     def __init__(self, id = uuid.uuid4()):
         self.id = id
         self.fish = set()
+        self.neighbor_ponds = set()
+        client.MulticastClient(client.MULTICAST_GROUP, client.MULTICAST_PORT).send("join," + str(self.id).encode())
 
     def add_fish(self, fish):
         self.fish.append(fish)
@@ -47,3 +53,35 @@ class Pond:
     
     def __repr__(self):
         return self.__str__()
+    
+    def get_id(self):
+        return self.id
+    
+    def save_pond_state(self):
+        pass
+
+    def load_pond_state(self):
+        pass
+
+    def save_pond_to_file(self):
+        with open(f"pond_{self.id}.pickle", "wb") as f:
+            pickle.dump(self, f)
+
+    @classmethod
+    def load_pond_from_file(cls, id):
+        with open(f"pond_{id}.pickle", "rb") as f:
+            return pickle.load(f)
+        
+    def fish_changed(self): #call this method whenever the fish list changes. will be used to update the GUI. maybe even the communicator?
+        pass
+
+class Clock:
+    def __init__(self):
+        self.time = 0
+    
+    def tick(self):
+        self.time += 1
+        return self.time
+    
+    def get_time(self):
+        return self.time

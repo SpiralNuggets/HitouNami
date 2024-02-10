@@ -43,3 +43,6 @@ class Communicator:
                     self.pond.add_fish(Fish(FishTypes[fish["type"]], fish["id"]))
                     self.client.send(("ack," + str(fish)).encode())
             time.sleep(1)
+
+    def hello_back(self, pond_id):
+        self.client.send(("hello," + str(pond_id)).encode())
