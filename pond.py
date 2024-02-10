@@ -2,7 +2,9 @@ from enum import Enum
 import uuid
 import pickle
 import client
+from log import get_logger
 
+log = get_logger(__name__)
 
 class FishTypes(Enum):
     BUBBLE_FISH = 1
