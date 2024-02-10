@@ -44,6 +44,11 @@ class Pond:
         self.neighbor_ponds = set()
         client.MulticastClient(client.MULTICAST_GROUP, client.MULTICAST_PORT).send("join," + str(self.id).encode())
 
+    def spawn_fish(self, type):
+        fish = Fish(type, self)
+        self.fish.add(fish)
+        return fish
+
     def add_fish(self, fish):
         self.fish.append(fish)
 
