@@ -4,6 +4,7 @@ import sys
 from pond import Pond
 from comms import Communicator
 import os
+import matplotlib.pyplot as plt
 
 class FishMonitor(QMainWindow):
     def __init__(self, pond = None):
@@ -155,6 +156,11 @@ class FishMonitor(QMainWindow):
             self.pond = None
             self.setWindowTitle("Fish Monitor for Pond Unknown")
             self.update_fish_list()
+    
+    #plot fish by seconds
+    def plot_fish(self):
+        plt.plot(self.pond.fish)
+        plt.show()
 
 
 
