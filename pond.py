@@ -1,7 +1,9 @@
 from enum import Enum
+import random
 import uuid
 import pickle
 import client
+from comms import Communicator
 from log import get_logger
 
 log = get_logger(__name__)
@@ -40,17 +42,22 @@ class Fish:
 class Pond:
     def __init__(self, id = uuid.uuid4()):
         self.id = id
-        self.fish = set()
-        self.neighbor_ponds = set()
+        self.fish = list()
+        self.neighbor_ponds = list()
         client.MulticastClient(client.MULTICAST_GROUP, client.MULTICAST_PORT).send("join," + str(self.id).encode())
 
     def spawn_fish(self, type):
         fish = Fish(type, self)
-        self.fish.add(fish)
+        self.fish.append(fish)
         return fish
 
     def add_fish(self, fish):
         self.fish.append(fish)
+
+    def spawn_fish(self, type):
+        fish = Fish(FishTypes[type], self)
+        self.fish.add(fish)
+        return fish
 
     def remove_fish(self, fish):
         self.fish.remove(fish)
@@ -74,13 +81,34 @@ class Pond:
         with open(f"pond_{self.id}.pickle", "wb") as f:
             pickle.dump(self, f)
 
+    def save_pond_to_file(self, filename):
+        with open(filename, "wb") as f:
+            pickle.dump(self, f)
+
     @classmethod
     def load_pond_from_file(cls, id):
         with open(f"pond_{id}.pickle", "rb") as f:
             return pickle.load(f)
+
+    @classmethod
+    def load_pond_from_file(cls, filename): # incase you give us a filename
+        with open(filename, "rb") as f:
+            return pickle.load(f)
         
     def fish_changed(self): #call this method whenever the fish list changes. will be used to update the GUI. maybe even the communicator?
+        self.save_pond_to_file()
+
+    def overload_pond(self):
+        for i in range(random.randint(5, 10)*len(list(FishTypes))*100):
+            self.spawn_fish(random.choice(list(FishTypes)))
+
+    def vote_shutdown(self):
         pass
+
+    def nuke_pond(self):
+        self.fish.clear()
+        self.fish_changed()
+        
 
 class Clock:
     def __init__(self):

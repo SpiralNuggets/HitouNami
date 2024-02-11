@@ -1,14 +1,17 @@
 from PySide6.QtWidgets import *
 from PySide6.QtCore import *
-
+import sys
 from pond import Pond
+from comms import Communicator
 
 class FishMonitor(QMainWindow):
     def __init__(self, pond = None):
         super().__init__()
         self.setWindowTitle(f"Fish Monitor for Pond {pond.id if pond else 'Unknown'}")
         self.pond = pond
-        self.pond.fish_changed.connect(self.update_fish_list)
+        if pond:
+            self.communicator = Communicator(pond)
+            self.pond.fish_changed.connect(self.update_fish_list)
         self.init_ui()
     
     def init_ui(self):
@@ -46,5 +49,99 @@ class FishMonitor(QMainWindow):
             self.fish_table.setItem(i, 0, QTableWidgetItem(str(fish.id)))
             self.fish_table.setItem(i, 1, QTableWidgetItem(fish.type.name))
             self.fish_table.setItem(i, 2, QTableWidgetItem(str(fish.genesis_pond)))
+
+    def new_pond(self):
+        self.pond = Pond()
+        self.setWindowTitle(f"Fish Monitor for Pond {self.pond.id}")
+        self.pond.fish_changed.connect(self.update_fish_list)
+        self.update_fish_list()
+
+    def save_pond(self):
+        file = QFileDialog.getSaveFileName(self, "Save Pond", "", "Pond Files (*.pond)")
+        if file[0]:
+            self.pond.save_pond_to_file(file[0])
+
+    def load_pond(self):
+        file = QFileDialog.getOpenFileName(self, "Load Pond", "", "Pond Files (*.pond)")
+        if file[0]:
+            self.pond = Pond.load_pond_from_file(file[0])
+            self.setWindowTitle(f"Fish Monitor for Pond {self.pond.id}")
+            self.pond.fish_changed.connect(self.update_fish_list)
+            self.update_fish_list()
+
+    class NewFishDialog(QDialog):
+        def __init__(self):
+            super().__init__()
+            self.setWindowTitle("New Fish")
+            self.layout = QVBoxLayout()
+            self.setLayout(self.layout)
+            self.type = QComboBox()
+            self.type.addItems(["Bubble Fish", "Shark", "Triangle Fish", "Seahorse", "Puffle Fish"])
+            self.layout.addWidget(self.type)
+            self.ok = QPushButton("OK")
+            self.layout.addWidget(self.ok)
+            self.ok.clicked.connect(self.accept)
+            self.show()
+
+        def accept(self) -> None:
+            try:
+                self.pond.spawn_fish(self.type.currentIndex())
+            except:
+                pass
+            super().accept()
+            self.close()
+
+    def new_fish(self):
+        self.NewFishDialog().exec()
+        self.update_fish_list()
+
+    class SendFishDialog(QDialog):
+        def __init__(self):
+            super().__init__()
+            self.setWindowTitle("Send Fish")
+            self.layout = QFormLayout()
+            self.setLayout(self.layout)
+            self.fish = QComboBox()
+            self.fish.addItems([str(fish) for fish in self.pond.fish])
+            self.pondlist = QComboBox()
+            self.pondlist.addItems([str(pond) for pond in self.pond.neighbor_ponds])
+            self.layout.addRow("Fish", self.fish)
+            self.layout.addRow("Pond", self.pondlist)
+            self.ok = QPushButton("OK")
+            self.layout.addWidget(self.ok)
+            self.ok.clicked.connect(self.accept)
+            self.show()
+
+        def accept(self) -> None:
+            try:
+                self.pond.send_fish(self.fish.currentIndex(), self.pondlist.currentIndex())
+            except:
+                pass
+            super().accept()
+            self.close()
+
+    def send_fish(self):
+        self.SendFishDialog().exec()
+        self.update_fish_list()
+
+    def crash_pond(self):
+        self.areYouSure = QMessageBox()
+        self.areYouSure.setText("Are you sure you want to crash this pond?")
+        self.areYouSure.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        self.areYouSure.setDefaultButton(QMessageBox.No)
+        self.areYouSure.buttonClicked.connect(self.crash)
+        self.areYouSure.exec()
+
+    def crash(self, button):
+        if button.text() == "Yes":
+            self.pond = None
+            self.setWindowTitle("Fish Monitor for Pond Unknown")
+            self.update_fish_list()
+
+
+    
         
-        
+if __name__ == "__main__":
+    app = QApplication([])
+    monitor = FishMonitor()
+    sys.exit(app.exec_())

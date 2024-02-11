@@ -46,3 +46,9 @@ class Communicator:
 
     def hello_back(self, pond_id):
         self.client.send(("hello," + str(pond_id)).encode())
+
+    def vote_shutdown(self):
+        self.client.send("shutdown".encode())
+        self.open_for_communication = False
+
+    def poll(self): #literally pings to see if the ponds are still alive
