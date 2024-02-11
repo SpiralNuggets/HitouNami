@@ -51,4 +51,5 @@ class Communicator:
         self.client.send("shutdown".encode())
         self.open_for_communication = False
 
-    def poll(self): #literally pings to see if the ponds are still alive
+    def poll(self): #literally pings to see if the ponds are  still alive
+        pass
