@@ -70,8 +70,9 @@ class FishMonitor(QMainWindow):
             self.update_fish_list()
 
     class NewFishDialog(QDialog):
-        def __init__(self):
+        def __init__(self, pond):
             super().__init__()
+            self.pond = pond
             self.setWindowTitle("New Fish")
             self.layout = QVBoxLayout()
             self.setLayout(self.layout)
@@ -84,20 +85,21 @@ class FishMonitor(QMainWindow):
             self.show()
 
         def accept(self) -> None:
-            try:
-                self.pond.spawn_fish(self.type.currentIndex())
-            except:
-                pass
+            print("Accepting")
+            self.pond.spawn_fish(self.type.currentIndex())
+            print("Spawning fish with type", self.type.currentIndex()+1)
             super().accept()
             self.close()
 
     def new_fish(self):
-        self.NewFishDialog().exec()
+        self.NewFishDialog(self.pond).exec()
+        self. 
         self.update_fish_list()
 
     class SendFishDialog(QDialog):
-        def __init__(self):
+        def __init__(self, pond):
             super().__init__()
+            self.pond = pond
             self.setWindowTitle("Send Fish")
             self.layout = QFormLayout()
             self.setLayout(self.layout)
@@ -121,11 +123,11 @@ class FishMonitor(QMainWindow):
             self.close()
 
     def send_fish(self):
-        self.SendFishDialog().exec()
+        self.SendFishDialog(self.pond).exec()
         self.update_fish_list()
 
     def crash_pond(self):
-        self.areYouSure = QMessageBox()
+        self.areYouScure = QMessageBox()
         self.areYouSure.setText("Are you sure you want to crash this pond?")
         self.areYouSure.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         self.areYouSure.setDefaultButton(QMessageBox.No)

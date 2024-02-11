@@ -4,6 +4,7 @@ import uuid
 import pickle
 import client
 from log import get_logger
+from PySide6.QtCore import QObject, Signal
 
 log = get_logger(__name__)
 
@@ -13,6 +14,13 @@ class FishTypes(Enum):
     TRIANGLE_FISH = 3
     SEAHORSE = 4
     PUFFLE_FISH = 5
+
+    @classmethod
+    def get_enum_from_number(cls, number):
+        for fish in cls:
+            if fish.value == number:
+                return fish
+        return None
 
 
 
@@ -54,8 +62,8 @@ class Pond:
         self.fish.append(fish)
 
     def spawn_fish(self, type):
-        fish = Fish(FishTypes[type], self)
-        self.fish.add(fish)
+        fish = Fish(FishTypes.get_enum_from_number(type), self)
+        self.fish.append(fish)
         return fish
 
     def remove_fish(self, fish):
@@ -96,6 +104,8 @@ class Pond:
         
     def fish_changed(self): #call this method whenever the fish list changes. will be used to update the GUI. maybe even the communicator?
         self.save_pond_to_file()
+        log.debug(f"Fish changed in {self.id}")
+        return Signal()
 
     def overload_pond(self):
         for i in range(random.randint(5, 10)*len(list(FishTypes))*100):
