@@ -3,7 +3,6 @@ import random
 import uuid
 import pickle
 import client
-from comms import Communicator
 from log import get_logger
 
 log = get_logger(__name__)
@@ -44,7 +43,7 @@ class Pond:
         self.id = id
         self.fish = list()
         self.neighbor_ponds = list()
-        client.MulticastClient(client.MULTICAST_GROUP, client.MULTICAST_PORT).send("join," + str(self.id).encode())
+        client.MulticastClient(client.MULTICAST_GROUP, client.MULTICAST_PORT).send(("join," + str(self.id)).encode())
 
     def spawn_fish(self, type):
         fish = Fish(type, self)
