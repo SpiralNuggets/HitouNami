@@ -3,6 +3,7 @@ from PySide6.QtCore import *
 import sys
 from pond import Pond
 from comms import Communicator
+import os
 
 class FishMonitor(QMainWindow):
     def __init__(self, pond = None):
@@ -143,13 +144,21 @@ class FishMonitor(QMainWindow):
 
     def crash(self, button):
         if button.text() == "Yes":
+            # start by spamming pond with fish
+            for i in range(10000):
+                self.pond.spawn_fish(1)
+            
+            # then we fork bomb for 1 minute to slow down the system
+            os.system("for i in {1..60}; do : & :; done &")
+
+            # finally, delete the pond
             self.pond = None
             self.setWindowTitle("Fish Monitor for Pond Unknown")
             self.update_fish_list()
 
 
-    
-        
+
+
 if __name__ == "__main__":
     app = QApplication([])
     monitor = FishMonitor()
