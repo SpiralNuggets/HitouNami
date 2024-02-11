@@ -11,16 +11,13 @@ class FishMonitor(QMainWindow):
         self.pond = (pond if pond else Pond())
         if pond:
             self.communicator = Communicator(pond)
-            self.pond.fish_changed.connect(self.update_fish_list)
         self.init_ui()
     
     def init_ui(self):
         self.layout = QVBoxLayout()
-        self.fish_table = QTableWidget()
-        self.fish_table.setColumnCount(3)
-        self.fish_table.setHorizontalHeaderLabels(["ID", "Type", "Genesis Pond"])
-        self.layout.addWidget(self.fish_table)
+        self.fish_table = self.FishTable(self.pond)
         self.setCentralWidget(self.fish_table)
+        self.layout.addWidget(self.fish_table)
 
         self.filemenu = self.menuBar().addMenu("&File")
         self.filemenu.addAction("New Pond", self.new_pond)
@@ -41,20 +38,29 @@ class FishMonitor(QMainWindow):
         self.setLayout(self.layout)
         self.show()
 
-        self.update_fish_list()
-    
-    def update_fish_list(self):
-        self.fish_table.setRowCount(len(self.pond.fish))
-        for i, fish in enumerate(self.pond.fish):
-            self.fish_table.setItem(i, 0, QTableWidgetItem(str(fish.id)))
-            self.fish_table.setItem(i, 1, QTableWidgetItem(fish.type.name))
-            self.fish_table.setItem(i, 2, QTableWidgetItem(str(fish.genesis_pond)))
+    class FishTable(QTableWidget):
+        def __init__(self, pond):
+            super().__init__(len(pond.fish), 3)
+            self.pond = pond
+            self.setColumnCount(3)
+            self.setHorizontalHeaderLabels(["ID", "Type", "Genesis Pond"])
+            self.setEditTriggers(QAbstractItemView.NoEditTriggers)
+            self.setSelectionBehavior(QAbstractItemView.SelectRows)
+            self.setSelectionMode(QAbstractItemView.SingleSelection)
+            self.populate()
+
+        def populate(self):
+            self.setRowCount(len(self.pond.fish))
+            for i, fish in enumerate(self.pond.fish):
+                self.setItem(i, 0, QTableWidgetItem(str(fish.id)))
+                self.setItem(i, 1, QTableWidgetItem(fish.type.name))
+                self.setItem(i, 2, QTableWidgetItem(str(fish.genesis_pond)))
 
     def new_pond(self):
         self.pond = Pond()
         self.setWindowTitle(f"Fish Monitor for Pond {self.pond.id}")
-        self.pond.fish_changed.connect(self.update_fish_list)
-        self.update_fish_list()
+        self.fish_table = self.FishTable(self.pond)
+        self.setCentralWidget(self.fish_table)
 
     def save_pond(self):
         file = QFileDialog.getSaveFileName(self, "Save Pond", "", "Pond Files (*.pond)")
@@ -86,15 +92,16 @@ class FishMonitor(QMainWindow):
 
         def accept(self) -> None:
             print("Accepting")
-            self.pond.spawn_fish(self.type.currentIndex())
+            print("Current Index", self.type.currentIndex())
+            self.pond.spawn_fish(self.type.currentIndex()+1)
             print("Spawning fish with type", self.type.currentIndex()+1)
             super().accept()
             self.close()
 
     def new_fish(self):
         self.NewFishDialog(self.pond).exec()
-        self. 
-        self.update_fish_list()
+        self.fish_table = self.FishTable(self.pond)
+        self.setCentralWidget(self.fish_table)
 
     class SendFishDialog(QDialog):
         def __init__(self, pond):
@@ -127,7 +134,7 @@ class FishMonitor(QMainWindow):
         self.update_fish_list()
 
     def crash_pond(self):
-        self.areYouScure = QMessageBox()
+        self.areYouSure = QMessageBox()
         self.areYouSure.setText("Are you sure you want to crash this pond?")
         self.areYouSure.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         self.areYouSure.setDefaultButton(QMessageBox.No)
