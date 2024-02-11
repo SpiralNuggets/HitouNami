@@ -25,7 +25,7 @@ class FishTypes(Enum):
 
 
 class Fish:
-    def __init__(self, type, pond):
+    def __init__(self, type: FishTypes, pond):
         self.id = uuid.uuid4() # no checking required!
         self.type = type
         self.genesis_pond = pond.get_id()
@@ -105,7 +105,6 @@ class Pond:
     def fish_changed(self): #call this method whenever the fish list changes. will be used to update the GUI. maybe even the communicator?
         self.save_pond_to_file()
         log.debug(f"Fish changed in {self.id}")
-        return Signal()
 
     def overload_pond(self):
         for i in range(random.randint(5, 10)*len(list(FishTypes))*100):
