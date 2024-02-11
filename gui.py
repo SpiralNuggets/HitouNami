@@ -8,7 +8,7 @@ class FishMonitor(QMainWindow):
     def __init__(self, pond = None):
         super().__init__()
         self.setWindowTitle(f"Fish Monitor for Pond {pond.id if pond else 'Unknown'}")
-        self.pond = pond
+        self.pond = (pond if pond else Pond())
         if pond:
             self.communicator = Communicator(pond)
             self.pond.fish_changed.connect(self.update_fish_list)
