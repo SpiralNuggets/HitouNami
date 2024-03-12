@@ -5,6 +5,7 @@ from pond import Pond
 from comms import Communicator
 import os
 import matplotlib.pyplot as plt
+import psutil
 
 class FishMonitor(QMainWindow):
     def __init__(self, pond = None):
@@ -35,6 +36,8 @@ class FishMonitor(QMainWindow):
         self.toolbar.addAction("Save Pond", self.save_pond)
 
         self.addToolBar(self.toolbar)
+
+        self.setStatusBar(self.SystemMonitorBar())
         
 
         self.setLayout(self.layout)
@@ -93,8 +96,6 @@ class FishMonitor(QMainWindow):
             self.show()
 
         def accept(self) -> None:
-            print("Accepting")
-            print("Current Index", self.type.currentIndex())
             self.pond.spawn_fish(self.type.currentIndex()+1)
             print("Spawning fish with type", self.type.currentIndex()+1)
             super().accept()
